@@ -7,7 +7,7 @@ document.getElementById("searchForm").addEventListener("submit", function(event)
     const keywordType = document.getElementById("keywordType").value
     // 獲取輸入值
     const keyword = document.getElementById("keyword").value.trim().toLowerCase()
-    // console.log(`/api/data/search?${keywordType}=${encodeURIComponent(keyword)}`)
+    // console.log(`/api/v1/words/search?${keywordType}=${encodeURIComponent(keyword)}`)
     // 檢查是否有輸入查詢詞
     if (keyword === "") {
         console.error('查詢錯誤:', keyword.value);
@@ -15,16 +15,16 @@ document.getElementById("searchForm").addEventListener("submit", function(event)
         return
     }
     // 發送請求到後端查詢資料
-    fetch(`http://localhost:${backendPort}/api/data/search?${keywordType}=${encodeURIComponent(keyword)}`, {
+    fetch(`http://localhost:${backendPort}/api/v1/words/search?${keywordType}=${encodeURIComponent(keyword)}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json'
         }
     })
     .then(response => response.json())  // 假設後端返回的是 JSON 格式
-    .then(data => {
-        console.log(data);
-        displayResult(data);  // 顯示查詢結果
+    .then(apiResponse => {
+        console.log(apiResponse);
+        displayResult(apiResponse);  // 顯示查詢結果
     })
     .catch(error => {
         console.error('查詢錯誤:', error);
@@ -33,12 +33,12 @@ document.getElementById("searchForm").addEventListener("submit", function(event)
 })
 
 // 顯示查詢結果的函數
-function displayResult(data) {
+function displayResult(apiResponse) {
     const resultDiv = document.getElementById("result");
     
-    if (data && data.length > 0) {
+    if (apiResponse && apiResponse.data.length > 0) {
         let html = '<ul>';
-        data.forEach(item => {
+        apiResponse.data.forEach(item => {
             html += `
                 <li>
                     <strong>日文詞語：</strong> ${item.word}<br>

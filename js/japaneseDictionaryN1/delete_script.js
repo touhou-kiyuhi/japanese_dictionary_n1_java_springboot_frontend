@@ -17,15 +17,15 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        fetch(`http://localhost:${backendPort}/api/data/delete/search?${keywordType}=${encodeURIComponent(keyword)}`, {
+        fetch(`http://localhost:${backendPort}/api/v1/words/search/one?${keywordType}=${encodeURIComponent(keyword)}`, {
             method: 'GET',
             headers: { 'Content-Type': 'application/json' }
         })
         .then(response => response.json())
-        .then(data => {
-            console.log(data);
-            id = data.id;
-            displayResult(data);
+        .then(apiResponse => {
+            console.log(apiResponse);
+            id = apiResponse.data.id;
+            displayResult(apiResponse);
         })
         .catch(error => {
             console.error('查詢錯誤:', error);
@@ -43,20 +43,25 @@ document.addEventListener("DOMContentLoaded", function () {
         const confirmDelete = confirm("你確定要刪除這筆資料嗎？此操作無法復原！");
         if (!confirmDelete) return;
 
-        fetch(`http://localhost:${backendPort}/api/data/${id}`, {
+        fetch(`http://localhost:${backendPort}/api/v1/words/${id}`, {
             method: 'DELETE'
         })
         .then(response => {
-            if (response.ok) {
-                alert("資料已成功刪除！");
-                // 清空畫面
-                document.getElementById('dataDetails').innerHTML = '';
-                document.getElementById('searchForm').reset();
-                document.getElementById('result').innerHTML = '';
-                id = 0;
-            } else {
-                alert("刪除失敗，請稍後再試。");
+            if (!response.ok) { // 檢查狀態碼是否 200~299
+                throw new Error("刪除失敗，請稍後再試。");
             }
+            return response.json(); // 解析 JSON 內容
+        })
+        .then(apiResponse => {
+            // 處理後端回傳的 ApiResponse
+            alert(apiResponse.message || "資料已成功刪除！");
+            console.log(apiResponse);
+
+            // 清空畫面
+            document.getElementById('dataDetails').innerHTML = '';
+            document.getElementById('searchForm').reset();
+            document.getElementById('result').innerHTML = '';
+            id = 0;
         })
         .catch(error => {
             console.error("刪除錯誤:", error);
@@ -66,14 +71,14 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // 顯示查詢結果
-function displayResult(data) {
+function displayResult(apiResponse) {
     const dataDetails = document.getElementById('dataDetails');
     dataDetails.innerHTML = `
-        <p><strong>日文詞語：</strong> ${data.word}</p>
-        <p><strong>假名：</strong> ${data.kana}</p>
-        <p><strong>羅馬拼音：</strong> ${data.romaji}</p>
-        <p><strong>詞語意思：</strong> ${data.meaning}</p>
-        <p><strong>例句：</strong> ${data.sentence}</p>
-        <p><strong>例句意思：</strong> ${data.sentenceMeaning}</p>
+        <p><strong>日文詞語：</strong> ${apiResponse.data.word}</p>
+        <p><strong>假名：</strong> ${apiResponse.data.kana}</p>
+        <p><strong>羅馬拼音：</strong> ${apiResponse.data.romaji}</p>
+        <p><strong>詞語意思：</strong> ${apiResponse.data.meaning}</p>
+        <p><strong>例句：</strong> ${apiResponse.data.sentence}</p>
+        <p><strong>例句意思：</strong> ${apiResponse.data.sentenceMeaning}</p>
     `;
 }

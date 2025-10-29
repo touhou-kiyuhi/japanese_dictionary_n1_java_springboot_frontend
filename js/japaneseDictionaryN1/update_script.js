@@ -22,17 +22,17 @@ document.addEventListener("DOMContentLoaded", function() {
             return
         }
         // 發送請求到後端查詢資料
-        fetch(`http://localhost:${backendPort}/api/data/update/search?${keywordType}=${encodeURIComponent(keyword)}`, {
+        fetch(`http://localhost:${backendPort}/api/v1/words/search/one?${keywordType}=${encodeURIComponent(keyword)}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
             }
         })
         .then(response => response.json())  // 假設後端返回的是 JSON 格式
-        .then(data => {
-            console.log(data);
-            id = data.id
-            inertResultToForm(data);  // 顯示查詢結果
+        .then(apiResponse => {
+            console.log(apiResponse);
+            id = apiResponse.data.id
+            inertResultToForm(apiResponse);  // 顯示查詢結果
         })
         .catch(error => {
             console.error('查詢錯誤:', error);
@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", function() {
         };
 
         // 使用 fetch API 將資料提交給後端
-        fetch(`http://localhost:${backendPort}/api/data/${id}`, {
+        fetch(`http://localhost:${backendPort}/api/v1/words/${id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -69,10 +69,10 @@ document.addEventListener("DOMContentLoaded", function() {
         })
         // 取得後端的回應
         .then(response => response.json())
-        .then(data => {
+        .then(apiResponse => {
             alert('資料已提交');
-            console.log(data);
-            displayResult(data)
+            console.log(apiResponse);
+            displayResult(apiResponse)
         })
         .catch(error => {
             console.error('錯誤:', error);
@@ -81,30 +81,30 @@ document.addEventListener("DOMContentLoaded", function() {
 })
 
 // 插入查詢結果的函數
-function inertResultToForm(data) {
+function inertResultToForm(apiResponse) {
     document.getElementById('result').innerHTML = ''
 
-    document.getElementById("word").value = data.word
-    document.getElementById("kana").value = data.kana
-    document.getElementById("romaji").value = data.romaji
-    document.getElementById("meaning").value = data.meaning
-    document.getElementById("sentence").value = data.sentence
-    document.getElementById("sentenceMeaning").value = data.sentenceMeaning
+    document.getElementById("word").value = apiResponse.data.word
+    document.getElementById("kana").value = apiResponse.data.kana
+    document.getElementById("romaji").value = apiResponse.data.romaji
+    document.getElementById("meaning").value = apiResponse.data.meaning
+    document.getElementById("sentence").value = apiResponse.data.sentence
+    document.getElementById("sentenceMeaning").value = apiResponse.data.sentenceMeaning
 
     document.getElementById("dataDetails").innerHTML = ``
 }
 
 // 顯示查詢結果的函數
-function displayResult(data) {
+function displayResult(apiResponse) {
     // 顯示返回的書籍資料
     const dataDetails = document.getElementById('dataDetails')
     dataDetails.innerHTML = `
-        <p><strong>日文詞語：</strong> ${data.word}</p>
-        <p><strong>假名：</strong> ${data.kana}</p>
-        <p><strong>羅馬拼音：</strong> ${data.romaji}</p>
-        <p><strong>詞語意思：</strong> ${data.meaning}</p>
-        <p><strong>例句：</strong> ${data.sentence}</p>
-        <p><strong>例句意思：</strong> ${data.sentenceMeaning}</p>
+        <p><strong>日文詞語：</strong> ${apiResponse.data.word}</p>
+        <p><strong>假名：</strong> ${apiResponse.data.kana}</p>
+        <p><strong>羅馬拼音：</strong> ${apiResponse.data.romaji}</p>
+        <p><strong>詞語意思：</strong> ${apiResponse.data.meaning}</p>
+        <p><strong>例句：</strong> ${apiResponse.data.sentence}</p>
+        <p><strong>例句意思：</strong> ${apiResponse.data.sentenceMeaning}</p>
     `;
     document.getElementById("searchForm").reset()
     document.getElementById("wordForm").reset()

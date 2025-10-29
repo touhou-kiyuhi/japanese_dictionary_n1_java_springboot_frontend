@@ -20,7 +20,7 @@ document.getElementById("wordForm").addEventListener("submit", function(event) {
     };
 
     // 使用 fetch API 將資料提交給後端
-    fetch(`http://localhost:${backendPort}/api/data`, {
+    fetch(`http://localhost:${backendPort}/api/v1/words`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -29,18 +29,18 @@ document.getElementById("wordForm").addEventListener("submit", function(event) {
     })
     // 取得後端的回應
     .then(response => response.json())
-    .then(data => {
+    .then(apiResponse => {
         alert('資料已提交');
-        console.log(data);
+        console.log(apiResponse);
         // 顯示返回的書籍資料
         const dataDetails = document.getElementById('dataDetails');
         dataDetails.innerHTML = `
-            <p><strong>日文詞語：</strong> ${data.word}</p>
-            <p><strong>假名：</strong> ${data.kana}</p>
-            <p><strong>羅馬拼音：</strong> ${data.romaji}</p>
-            <p><strong>詞語意思：</strong> ${data.meaning}</p>
-            <p><strong>例句：</strong> ${data.sentence}</p>
-            <p><strong>例句意思：</strong> ${data.sentenceMeaning}</p>
+            <p><strong>日文詞語：</strong> ${apiResponse.data.word}</p>
+            <p><strong>假名：</strong> ${apiResponse.data.kana}</p>
+            <p><strong>羅馬拼音：</strong> ${apiResponse.data.romaji}</p>
+            <p><strong>詞語意思：</strong> ${apiResponse.data.meaning}</p>
+            <p><strong>例句：</strong> ${apiResponse.data.sentence}</p>
+            <p><strong>例句意思：</strong> ${apiResponse.data.sentenceMeaning}</p>
         `;
         document.getElementById("wordForm").reset();
     })
